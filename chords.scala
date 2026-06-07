@@ -195,13 +195,13 @@ def notesMatch(input: String, expected: String): Boolean =
 /** Ask user to name ALL notes in the chord */
 def quizAllNotes(root: String, ct: ChordType): Boolean =
   val notes = notesFor(root, ct)
-  println(s"\n  Chord: ${bold(root + ct.suffix)}  (${ct.description})")
-  println(s"  Name all ${notes.size} notes (one per line, in any order):")
-  print("  > ")
+  println(s"\nChord: ${bold(root + ct.suffix)}  (${ct.description})")
+  println(s"Name all ${notes.size} notes (one per line, in any order):")
+  print("> ")
 
   val answers = (1 to notes.size).map { i =>
     val a = StdIn.readLine()
-    if (i < notes.size) print("  > ")
+    if (i < notes.size) print("> ")
     a
   }.toList
 
@@ -211,11 +211,11 @@ def quizAllNotes(root: String, ct: ChordType): Boolean =
                       answers.map(normalize).distinct.size == answers.size
 
   if (allCorrect) then
-    println(s"\n  ${green("✓ Correct!")} All notes matched.")
+    println(s"\n${green("✓ Correct!")} All notes matched.")
   else
-    println(s"\n  ${red("✗ Not quite.")} The notes are:")
+    println(s"\n${red("✗ Not quite.")} The notes are:")
     notes.foreach { case (tone, note) =>
-      println(s"     ${tone.role.padTo(18, ' ')} → $note")
+      println(s"${tone.role.padTo(18, ' ')} → $note")
     }
   allCorrect
 
@@ -225,24 +225,24 @@ def quizOneRole(root: String, ct: ChordType): Boolean =
   val target = notes(rng.nextInt(notes.size))
   val (tone, expected) = target
 
-  println(s"\n  Chord: ${bold(root + ct.suffix)}  (${ct.description})")
-  println(s"  What note is the ${bold(tone.role)}?")
-  print("  > ")
+  println(s"\nChord: ${bold(root + ct.suffix)}  (${ct.description})")
+  println(s"What note is the ${bold(tone.role)}?")
+  print("> ")
   val answer = StdIn.readLine()
 
   if notesMatch(answer, expected) then
-    println(s"  ${green("✓ Correct!")} The ${tone.role} is $expected.")
+    println(s"${green("✓ Correct!")} The ${tone.role} is $expected.")
     true
   else
-    println(s"  ${red(s"✗ Nope.")} The ${tone.role} of $root${ct.suffix} is $expected.")
+    println(s"${red(s"✗ Nope.")} The ${tone.role} of $root${ct.suffix} is $expected.")
     false
 
 /** Show chord, ask user to identify the chord type from its notes */
 def quizIdentify(root: String, ct: ChordType): Boolean =
   val notes = notesFor(root, ct)
-  println(s"\n  Notes: ${bold(notes.map(_._2).mkString(", "))}")
-  println(s"  What chord is this? (e.g. ${root}maj7, ${root}m, ${root}7 …)")
-  print("  > ")
+  println(s"\nNotes: ${bold(notes.map(_._2).mkString(", "))}")
+  println(s"What chord is this? (e.g. ${root}maj7, ${root}m, ${root}7 …)")
+  print("> ")
   val answer = normalize(StdIn.readLine())
 
   val correctNames = List(
@@ -252,11 +252,11 @@ def quizIdentify(root: String, ct: ChordType): Boolean =
 
   val correct = correctNames.contains(answer)
   if correct then
-    println(s"  ${green("✓ Correct!")} It's ${root}${ct.suffix} (${ct.description}).")
+    println(s"${green("✓ Correct!")} It's ${root}${ct.suffix} (${ct.description}).")
   else
-    println(s"  ${red("✗ No.")} It's ${bold(root + ct.suffix)} (${ct.description}).")
+    println(s"${red("✗ No.")} It's ${bold(root + ct.suffix)} (${ct.description}).")
     notes.foreach { case (tone, note) =>
-      println(s"     ${tone.role.padTo(18, ' ')} → $note")
+      println(s"${tone.role.padTo(18, ' ')} → $note")
     }
   correct
 
@@ -280,21 +280,22 @@ def filteredChordTypes(level: Int): List[ChordType] = level match
 
 @main
 def main: Unit =
-  println(cyan("""
-    ╔══════════════════════════════════════════════╗
-    ║         🎵  CHORD NOTE QUIZ  🎵              ║
-    ╚══════════════════════════════════════════════╝"""))
+  println(cyan(
+    """╔══════════════════════════════════════════════╗
+      |║         🎵  CHORD NOTE QUIZ  🎵              ║
+      |╚══════════════════════════════════════════════╝""".stripMargin))
 
-  println("""
-    QUIZ MODES
-    ──────────
-    1  Name ALL notes in the chord
-    2  Name a specific note by its role
-    3  Identify the chord from its notes
-    4  Mix  (random mode each question)""")
-  
-  print("""
-    Choose mode [1-4, default 4]: """)
+  println(
+    """
+    |QUIZ MODES
+    |──────────
+    |1  Name ALL notes in the chord
+    |2  Name a specific note by its role
+    |3  Identify the chord from its notes
+    |4  Mix  (random mode each question)
+    |""".stripMargin)
+
+  print("Choose mode [1-4, default 4]: ")
 
   val modeInput = StdIn.readLine()
   val mode = modeInput match
@@ -303,14 +304,16 @@ def main: Unit =
     case "3" => 3
     case _   => 4
 
-  println("""
-    DIFFICULTY
-    ──────────
-    1  Beginner     (maj, m, 7, maj7, m7)
-    2  Intermediate (+ dim, aug, sus, 9, 6)
-    3  Advanced     (all chord types)""")
-  print("""
-    Choose difficulty [1-3, default 2]: """)
+  println(
+    """
+    |DIFFICULTY
+    |──────────
+    |1  Beginner     (maj, m, 7, maj7, m7)
+    |2  Intermediate (+ dim, aug, sus, 9, 6)
+    |3  Advanced     (all chord types)
+    |""".stripMargin)
+
+  print("Choose difficulty [1-3, default 2]: ")
 
   val diffInput = StdIn.readLine()
   val diff = diffInput match
@@ -321,18 +324,17 @@ def main: Unit =
   val pool = filteredChordTypes(diff)
 
   println(s"""
-    ${yellow("Tips")}
-    ────
-    • Use sharps (C#) or flats (Db) — both accepted
-    • Type ${yellow("hint")} during a question to see chord structure
-    • Type ${yellow("skip")} to skip a question
-    • Type ${yellow("quit")} or ${yellow("q")} to exit
-    • Type ${yellow("stats")} to see your score""")
+    |${yellow("Tips")}
+    |────
+    |• Use sharps (C#) or flats (Db) — both accepted
+    |• Type ${yellow("hint")} during a question to see chord structure
+    |• Type ${yellow("skip")} to skip a question
+    |• Type ${yellow("quit")} or ${yellow("q")} to exit
+    |• Type ${yellow("stats")} to see your score
+    |""".stripMargin)
 
-  println(s"""
-    ${"─" * 46}""")
-  println("""
-    Press Enter to start!""")
+  println("─" * 46)
+  println("Press Enter to start!")
 
   StdIn.readLine()
 
@@ -360,10 +362,8 @@ def main: Unit =
         println(s"  Score so far: ${stats.summary}")
       case None => ()
 
-    println(""" 
-      [Enter] next  |  [q] quit  |  [stats] score  > """)
 
-    val cmd = StdIn.readLine().toLowerCase
+    val cmd = StdIn.readLine("\n[Enter] next  |  [q] quit  |  [stats] score  > ").toLowerCase
     cmd match
       case "q" | "quit" | "exit" => running = false
       case "stats" => 
@@ -374,7 +374,8 @@ def main: Unit =
   end while
 
   println(s"""
-    ${cyan("─" * 48)}
-    ${bold("Final score:")} ${stats.summary}
-    Thanks for practicing!
-    ${cyan("─" * 48)}""")
+    |${cyan("─" * 48)}
+    |${bold("Final score:")} ${stats.summary}
+    |Thanks for practicing!
+    |${cyan("─" * 48)}
+    |""".stripMargin)
