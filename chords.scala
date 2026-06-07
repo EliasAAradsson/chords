@@ -389,7 +389,7 @@ object ChordQuiz {
     println(s"""
   ${cyan("─" * 48)}
   ${bold("Final score:")} ${stats.summary}
-  Thanks for practicing! 🎸
+  Thanks for practicing!
   ${cyan("─" * 48)}
 """)
   }
