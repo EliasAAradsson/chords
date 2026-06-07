@@ -1,3 +1,3 @@
 # Chords
 
-A chord quiz.
+A chords quiz
