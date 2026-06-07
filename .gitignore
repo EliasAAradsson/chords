@@ -40,3 +40,4 @@ init_prompt.txt
 .bsp/*
 .scala-build/*
 settings.json
+launch.json
