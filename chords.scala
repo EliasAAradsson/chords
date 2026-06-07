@@ -304,7 +304,6 @@ object ChordQuiz {
     println(cyan("""
   ╔══════════════════════════════════════════════╗
   ║         🎵  CHORD NOTE QUIZ  🎵              ║
-  ║   Practice chord tones for improvisation     ║
   ╚══════════════════════════════════════════════╝"""))
 
     println("""
