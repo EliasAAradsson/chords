@@ -362,14 +362,22 @@ def main: Unit =
         println(s"  Score so far: ${stats.summary}")
       case None => ()
 
-
-    val cmd = StdIn.readLine("\n[Enter] next  |  [q] quit  |  [stats] score  > ").toLowerCase
-    cmd match
-      case "q" | "quit" | "exit" => running = false
-      case "stats" => 
-        println(s"""
-          \n  ${bold("Your score:")} ${stats.summary}""")
-      case _ => ()
+    var exitMenu = false
+    while !exitMenu do
+      val cmd = StdIn.readLine("\n[Enter] next  |  [q] quit  |  [stats] score  > ").toLowerCase
+      cmd match
+        case "q" | "quit" => 
+          running = false
+          exitMenu = true
+        case "stats" => 
+          println(s"""
+            \n  ${bold("Your score:")} ${stats.summary}""")
+        case "" => 
+          exitMenu = true
+        case _ => 
+          println(s"""
+            \n  Invalid command. Please try again.""")
+    end while
   
   end while
 
