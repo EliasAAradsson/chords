@@ -296,6 +296,10 @@ def quizIdentify(root: String, ct: ChordType): Boolean =
     }
   correct
 
+def antiQuiz(root: String, ct: ChordType): Boolean = 
+  println("Not yet implemented!")
+  true
+
 // ── ANSI color helpers ────────────────────────────────────────────────────
 
 def bold(s: String)  = s"\u001b[1m$s\u001b[0m"
@@ -329,6 +333,7 @@ def main: Unit =
     |2  Name a specific note by its role
     |3  Identify the chord from its notes
     |4  Mix  (random mode each question)
+    |5  Anti-Quiz (type a chord name, get the notes)
     |""".stripMargin)
 
   print("Choose mode [1-4, default 4]: ")
@@ -338,6 +343,7 @@ def main: Unit =
     case "1" => 1
     case "2" => 2
     case "3" => 3
+    case "5" => 5
     case _   => 4
 
   println(
@@ -387,6 +393,7 @@ def main: Unit =
       case 1 => Some(quizAllNotes(root, ct))
       case 2 => Some(quizOneRole(root, ct))
       case 3 => Some(quizIdentify(root, ct))
+      case 5 => Some(antiQuiz(root, ct))
       case _ => None
 
     result match
