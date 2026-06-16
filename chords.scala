@@ -3,23 +3,62 @@ import scala.util.Random
 
 // ── Music theory primitives ───────────────────────────────────────────────
 
-val chromaticSharp = Vector("C","C#","D","D#","E","F","F#","G","G#","A","A#","B")
-val chromaticFlat  = Vector("C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B")
+/** The seven letter names in ascending diatonic order. */
+val letters: Vector[Char] = Vector('C','D','E','F','G','A','B')
 
-/** Prefer flats for these roots */
-val flatRoots = Set("F","Bb","Eb","Ab","Db","Gb")
+/** Semitones above C for each natural letter name. */
+val letterSemitones: Map[Char, Int] =
+  Map('C'->0, 'D'->2, 'E'->4, 'F'->5, 'G'->7, 'A'->9, 'B'->11)
 
+/** Parse a note name into (letter, accidentalOffset).
+ *  e.g. "C#" -> ('C', +1),  "Bb" -> ('B', -1),  "Ebb" -> ('E', -2) */
+def parseNote(note: String): (Char, Int) =
+  val letter = note.head.toUpper
+  val acc = note.tail.foldLeft(0):
+    case (n, '#') => n + 1
+    case (n, 'b') => n - 1
+    case (n,  _ ) => n
+  (letter, acc)
+
+/** Semitone pitch-class (0–11) of a note string. */
 def enharmonicIndex(note: String): Int =
-  val idx = chromaticSharp.indexOf(note)
-  if idx >= 0 then idx else chromaticFlat.indexOf(note)
+  val (letter, acc) = parseNote(note)
+  ((letterSemitones(letter) + acc) % 12 + 12) % 12
 
-def noteAt(root: String, semitones: Int): String =
-  val idx = (enharmonicIndex(root) + semitones) % 12
-  if flatRoots.contains(root) then chromaticFlat(idx) else chromaticSharp(idx)
+/** Spell the note that lies `semitones` above `root`, using the diatonic
+ *  letter that corresponds to `diatonicDegree` (1-based: 1=root, 2=2nd, …
+ *  9=9th, 13=13th).  Compound degrees are folded to their simple equivalent
+ *  for letter selection (9→2, 13→6), then whatever accidental is needed to
+ *  hit the exact semitone target is appended.
+ */
+def spellInterval(root: String, semitones: Int, diatonicDegree: Int): String =
+  val (rootLetter, rootAcc) = parseNote(root)
+  val rootLetterIdx  = letters.indexOf(rootLetter)
+  // Fold compound degrees: 9→2, 11→4, 13→6
+  val simpleDegree   = if diatonicDegree > 7 then diatonicDegree - 7 else diatonicDegree
+  val targetLetterIdx = (rootLetterIdx + simpleDegree - 1) % 7
+  val targetLetter    = letters(targetLetterIdx)
+  // Pitch-class of the root
+  val rootPc    = ((letterSemitones(rootLetter) + rootAcc) % 12 + 12) % 12
+  // Desired pitch-class of the spelled note
+  val targetPc  = (rootPc + semitones) % 12
+  // Natural pitch-class of the target letter
+  val naturalPc = letterSemitones(targetLetter)
+  // Accidental needed: delta in [−6, +6] range so we get the closest spelling
+  val raw = ((targetPc - naturalPc) % 12 + 12) % 12
+  val acc = if raw <= 6 then raw else raw - 12
+  val accStr = if acc > 0 then "#" * acc else "b" * (-acc)
+  s"$targetLetter$accStr"
+
+/** True iff two note strings are enharmonically equal (same pitch-class). */
+def notesAreEnharmonic(a: String, b: String): Boolean =
+  enharmonicIndex(a) == enharmonicIndex(b)
 
 // ── Chord role descriptors ────────────────────────────────────────────────
 
-case class ChordTone(role: String, semitones: Int)
+/** @param diatonicDegree  1-based scale degree (1=root, 2=2nd, 3=3rd … 9=9th, 13=13th).
+ *                         Drives the correct letter-name selection in spellInterval. */
+case class ChordTone(role: String, semitones: Int, diatonicDegree: Int)
 
 // ── Chord type definitions ────────────────────────────────────────────────
 
@@ -31,123 +70,123 @@ case class ChordType(
 
 val chordTypes: List[ChordType] = List(
   ChordType("maj", "Major", List(
-    ChordTone("Root",        0),
-    ChordTone("Major 3rd",   4),
-    ChordTone("Perfect 5th", 7)
+    ChordTone("Root",        0,  1),
+    ChordTone("Major 3rd",   4,  3),
+    ChordTone("Perfect 5th", 7,  5)
   )),
   ChordType("m", "Minor", List(
-    ChordTone("Root",        0),
-    ChordTone("Minor 3rd",   3),
-    ChordTone("Perfect 5th", 7)
+    ChordTone("Root",        0,  1),
+    ChordTone("Minor 3rd",   3,  3),
+    ChordTone("Perfect 5th", 7,  5)
   )),
   ChordType("7", "Dominant 7th", List(
-    ChordTone("Root",        0),
-    ChordTone("Major 3rd",   4),
-    ChordTone("Perfect 5th", 7),
-    ChordTone("Minor 7th",   10)
+    ChordTone("Root",        0,  1),
+    ChordTone("Major 3rd",   4,  3),
+    ChordTone("Perfect 5th", 7,  5),
+    ChordTone("Minor 7th",   10, 7)
   )),
   ChordType("maj7", "Major 7th", List(
-    ChordTone("Root",        0),
-    ChordTone("Major 3rd",   4),
-    ChordTone("Perfect 5th", 7),
-    ChordTone("Major 7th",   11)
+    ChordTone("Root",        0,  1),
+    ChordTone("Major 3rd",   4,  3),
+    ChordTone("Perfect 5th", 7,  5),
+    ChordTone("Major 7th",   11, 7)
   )),
   ChordType("m7", "Minor 7th", List(
-    ChordTone("Root",        0),
-    ChordTone("Minor 3rd",   3),
-    ChordTone("Perfect 5th", 7),
-    ChordTone("Minor 7th",   10)
+    ChordTone("Root",        0,  1),
+    ChordTone("Minor 3rd",   3,  3),
+    ChordTone("Perfect 5th", 7,  5),
+    ChordTone("Minor 7th",   10, 7)
   )),
   ChordType("dim", "Diminished", List(
-    ChordTone("Root",           0),
-    ChordTone("Minor 3rd",      3),
-    ChordTone("Diminished 5th", 6)
+    ChordTone("Root",           0, 1),
+    ChordTone("Minor 3rd",      3, 3),
+    ChordTone("Diminished 5th", 6, 5)
   )),
   ChordType("dim7", "Diminished 7th", List(
-    ChordTone("Root",              0),
-    ChordTone("Minor 3rd",         3),
-    ChordTone("Diminished 5th",    6),
-    ChordTone("Diminished 7th",    9)
+    ChordTone("Root",           0, 1),
+    ChordTone("Minor 3rd",      3, 3),
+    ChordTone("Diminished 5th", 6, 5),
+    ChordTone("Diminished 7th", 9, 7)
   )),
   ChordType("m7b5", "Half-Diminished (m7♭5)", List(
-    ChordTone("Root",           0),
-    ChordTone("Minor 3rd",      3),
-    ChordTone("Diminished 5th", 6),
-    ChordTone("Minor 7th",      10)
+    ChordTone("Root",           0,  1),
+    ChordTone("Minor 3rd",      3,  3),
+    ChordTone("Diminished 5th", 6,  5),
+    ChordTone("Minor 7th",      10, 7)
   )),
   ChordType("aug", "Augmented", List(
-    ChordTone("Root",           0),
-    ChordTone("Major 3rd",      4),
-    ChordTone("Augmented 5th",  8)
+    ChordTone("Root",          0, 1),
+    ChordTone("Major 3rd",     4, 3),
+    ChordTone("Augmented 5th", 8, 5)
   )),
   ChordType("sus2", "Suspended 2nd", List(
-    ChordTone("Root",        0),
-    ChordTone("Major 2nd",   2),
-    ChordTone("Perfect 5th", 7)
+    ChordTone("Root",        0, 1),
+    ChordTone("Major 2nd",   2, 2),
+    ChordTone("Perfect 5th", 7, 5)
   )),
   ChordType("sus4", "Suspended 4th", List(
-    ChordTone("Root",         0),
-    ChordTone("Perfect 4th",  5),
-    ChordTone("Perfect 5th",  7)
+    ChordTone("Root",        0, 1),
+    ChordTone("Perfect 4th", 5, 4),
+    ChordTone("Perfect 5th", 7, 5)
   )),
   ChordType("9", "Dominant 9th", List(
-    ChordTone("Root",        0),
-    ChordTone("Major 3rd",   4),
-    ChordTone("Perfect 5th", 7),
-    ChordTone("Minor 7th",   10),
-    ChordTone("Major 9th",   14)
+    ChordTone("Root",        0,  1),
+    ChordTone("Major 3rd",   4,  3),
+    ChordTone("Perfect 5th", 7,  5),
+    ChordTone("Minor 7th",   10, 7),
+    ChordTone("Major 9th",   14, 9)
   )),
   ChordType("maj9", "Major 9th", List(
-    ChordTone("Root",        0),
-    ChordTone("Major 3rd",   4),
-    ChordTone("Perfect 5th", 7),
-    ChordTone("Major 7th",   11),
-    ChordTone("Major 9th",   14)
+    ChordTone("Root",        0,  1),
+    ChordTone("Major 3rd",   4,  3),
+    ChordTone("Perfect 5th", 7,  5),
+    ChordTone("Major 7th",   11, 7),
+    ChordTone("Major 9th",   14, 9)
   )),
   ChordType("m9", "Minor 9th", List(
-    ChordTone("Root",        0),
-    ChordTone("Minor 3rd",   3),
-    ChordTone("Perfect 5th", 7),
-    ChordTone("Minor 7th",   10),
-    ChordTone("Major 9th",   14)
+    ChordTone("Root",        0,  1),
+    ChordTone("Minor 3rd",   3,  3),
+    ChordTone("Perfect 5th", 7,  5),
+    ChordTone("Minor 7th",   10, 7),
+    ChordTone("Major 9th",   14, 9)
   )),
   ChordType("6", "Major 6th", List(
-    ChordTone("Root",        0),
-    ChordTone("Major 3rd",   4),
-    ChordTone("Perfect 5th", 7),
-    ChordTone("Major 6th",   9)
+    ChordTone("Root",        0, 1),
+    ChordTone("Major 3rd",   4, 3),
+    ChordTone("Perfect 5th", 7, 5),
+    ChordTone("Major 6th",   9, 6)
   )),
   ChordType("m6", "Minor 6th", List(
-    ChordTone("Root",        0),
-    ChordTone("Minor 3rd",   3),
-    ChordTone("Perfect 5th", 7),
-    ChordTone("Major 6th",   9)
+    ChordTone("Root",        0, 1),
+    ChordTone("Minor 3rd",   3, 3),
+    ChordTone("Perfect 5th", 7, 5),
+    ChordTone("Major 6th",   9, 6)
   )),
   ChordType("add9", "Add9", List(
-    ChordTone("Root",        0),
-    ChordTone("Major 3rd",   4),
-    ChordTone("Perfect 5th", 7),
-    ChordTone("Major 9th",   14)
+    ChordTone("Root",        0,  1),
+    ChordTone("Major 3rd",   4,  3),
+    ChordTone("Perfect 5th", 7,  5),
+    ChordTone("Major 9th",   14, 9)
   )),
   ChordType("madd9", "Minor Add9", List(
-    ChordTone("Root",        0),
-    ChordTone("Minor 3rd",   3),
-    ChordTone("Perfect 5th", 7),
-    ChordTone("Major 9th",   14)
+    ChordTone("Root",        0,  1),
+    ChordTone("Minor 3rd",   3,  3),
+    ChordTone("Perfect 5th", 7,  5),
+    ChordTone("Major 9th",   14, 9)
   )),
   ChordType("13", "Dominant 13th", List(
-    ChordTone("Root",        0),
-    ChordTone("Major 3rd",   4),
-    ChordTone("Perfect 5th", 7),
-    ChordTone("Minor 7th",   10),
-    ChordTone("Major 9th",   14),
-    ChordTone("Major 13th",  21)
+    ChordTone("Root",        0,  1),
+    ChordTone("Major 3rd",   4,  3),
+    ChordTone("Perfect 5th", 7,  5),
+    ChordTone("Minor 7th",   10, 7),
+    ChordTone("Major 9th",   14, 9),
+    ChordTone("Major 13th",  21, 13)
   )),
   ChordType("7sus4", "Dominant 7th Sus4", List(
-    ChordTone("Root",         0),
-    ChordTone("Perfect 4th",  5),
-    ChordTone("Perfect 5th",  7),
-    ChordTone("Minor 7th",    10)
+    ChordTone("Root",        0,  1),
+    ChordTone("Perfect 4th", 5,  4),
+    ChordTone("Perfect 5th", 7,  5),
+    ChordTone("Minor 7th",   10, 7)
   ))
 )
 
@@ -171,7 +210,7 @@ def randomChord(): (String, ChordType) =
   (root, chordType)
 
 def notesFor(root: String, ct: ChordType): List[(ChordTone, String)] =
-  ct.tones.map(t => t -> noteAt(root, t.semitones % 12))
+  ct.tones.map(t => t -> spellInterval(root, t.semitones, t.diatonicDegree))
 
 def normalize(s: String): String =
   s.trim
@@ -180,15 +219,12 @@ def normalize(s: String): String =
     .replaceAll("\\s+", " ")
     .toLowerCase
 
-/** Accept both enharmonic spellings, e.g. C# == Db */
+/** Accept the theoretically correct spelling OR any enharmonic equivalent.
+ *  The quiz always *shows* the correct spelling; this just avoids penalising
+ *  a student who writes Db instead of C#, etc. */
 def notesMatch(input: String, expected: String): Boolean =
-  val ni = normalize(input)
-  val ne = normalize(expected)
-  if ni == ne then return true
-  // Check enharmonic equivalence
-  val idxI = enharmonicIndex(input.trim)
-  val idxE = enharmonicIndex(expected.trim)
-  idxI >= 0 && idxE >= 0 && idxI == idxE
+  normalize(input) == normalize(expected) ||
+  notesAreEnharmonic(input.trim, expected.trim)
 
 // ── Quiz modes ────────────────────────────────────────────────────────────
 
