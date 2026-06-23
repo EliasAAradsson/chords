@@ -65,12 +65,6 @@ val allRoots: List[String] = List(
   "C","C#","Db","D","D#","Eb","E","F","F#","Gb","G","G#","Ab","A","A#","Bb","B"
 )
 
-// ── Quiz state ────────────────────────────────────────────────────────────
-
-case class QuizStats(correct: Int = 0, total: Int = 0):
-  def pct: Int = if total == 0 then 0 else (correct * 100) / total
-  def summary: String = s"$correct/$total ($pct%)"
-
 // ── Helpers ───────────────────────────────────────────────────────────────
 
 val rng = new Random()
