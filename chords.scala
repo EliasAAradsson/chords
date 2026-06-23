@@ -42,7 +42,7 @@ def notesMatch(input: String, expected: String): Boolean =
 /** Ask user to name ALL notes in the chord */
 def quizAllNotes(root: String, ct: ChordType): Boolean =
   val notes = notesFor(root, ct)
-  println(s"\nChord: ${bold(root + ct.suffix)}  (${ct.description})")
+  println(s"\nChord: ${Color.bold(root + ct.suffix)}  (${ct.description})")
   println(s"Name all ${notes.size} notes (one per line, in any order):")
   print("> ")
 
@@ -58,9 +58,9 @@ def quizAllNotes(root: String, ct: ChordType): Boolean =
                       answers.map(normalize).distinct.size == answers.size
 
   if (allCorrect) then
-    println(s"\n${green("✓ Correct!")} All notes matched.")
+    println(s"\n${Color.green("✓ Correct!")} All notes matched.")
   else
-    println(s"\n${red("✗ Not quite.")} The notes are:")
+    println(s"\n${Color.red("✗ Not quite.")} The notes are:")
     notes.foreach { case (tone, note) =>
       println(s"${tone.role.padTo(18, ' ')} → $note")
     }
@@ -72,22 +72,22 @@ def quizOneRole(root: String, ct: ChordType): Boolean =
   val target = notes(rng.nextInt(notes.size))
   val (tone, expected) = target
 
-  println(s"\nChord: ${bold(root + ct.suffix)}  (${ct.description})")
-  println(s"What note is the ${bold(tone.role)}?")
+  println(s"\nChord: ${Color.bold(root + ct.suffix)}  (${ct.description})")
+  println(s"What note is the ${Color.bold(tone.role)}?")
   print("> ")
   val answer = StdIn.readLine()
 
   if notesMatch(answer, expected) then
-    println(s"${green("✓ Correct!")} The ${tone.role} is $expected.")
+    println(s"${Color.green("✓ Correct!")} The ${tone.role} is $expected.")
     true
   else
-    println(s"${red(s"✗ Nope.")} The ${tone.role} of $root${ct.suffix} is $expected.")
+    println(s"${Color.red(s"✗ Nope.")} The ${tone.role} of $root${ct.suffix} is $expected.")
     false
 
 /** Show chord, ask user to identify the chord type from its notes */
 def quizIdentify(root: String, ct: ChordType): Boolean =
   val notes = notesFor(root, ct)
-  println(s"\nNotes: ${bold(notes.map(_._2).mkString(", "))}")
+  println(s"\nNotes: ${Color.bold(notes.map(_._2).mkString(", "))}")
   println(s"What chord is this? (e.g. ${root}maj7, ${root}m, ${root}7 …)")
   print("> ")
   val answer = normalize(StdIn.readLine())
@@ -99,9 +99,9 @@ def quizIdentify(root: String, ct: ChordType): Boolean =
 
   val correct = correctNames.contains(answer)
   if correct then
-    println(s"${green("✓ Correct!")} It's ${root}${ct.suffix} (${ct.description}).")
+    println(s"${Color.green("✓ Correct!")} It's ${root}${ct.suffix} (${ct.description}).")
   else
-    println(s"${red("✗ No.")} It's ${bold(root + ct.suffix)} (${ct.description}).")
+    println(s"${Color.red("✗ No.")} It's ${Color.bold(root + ct.suffix)} (${ct.description}).")
     notes.foreach { case (tone, note) =>
       println(s"${tone.role.padTo(18, ' ')} → $note")
     }
@@ -119,13 +119,6 @@ def antiQuiz: Boolean =
   }
   true
 
-// ── ANSI color helpers ────────────────────────────────────────────────────
-
-def bold(s: String)  = s"\u001b[1m$s\u001b[0m"
-def green(s: String) = s"\u001b[32m$s\u001b[0m"
-def red(s: String)   = s"\u001b[31m$s\u001b[0m"
-def cyan(s: String)  = s"\u001b[36m$s\u001b[0m"
-def yellow(s: String)= s"\u001b[33m$s\u001b[0m"
 
 // ── Difficulty filter ─────────────────────────────────────────────────────
 
@@ -139,7 +132,7 @@ def filteredChordTypes(level: Int): List[ChordType] = level match
 
 @main
 def main: Unit =
-  println(cyan(
+  println(Color.cyan(
     """╔══════════════════════════════════════════════╗
       |║         🎵  CHORD NOTE QUIZ  🎵              ║
       |╚══════════════════════════════════════════════╝""".stripMargin))
@@ -185,13 +178,13 @@ def main: Unit =
   val pool = filteredChordTypes(diff)
 
   println(s"""
-    |${yellow("Tips")}
+    |${Color.yellow("Tips")}
     |────
     |• Use sharps (C#) or flats (Db) — both accepted
-    |• Type ${yellow("hint")} during a question to see chord structure
-    |• Type ${yellow("skip")} to skip a question
-    |• Type ${yellow("quit")} or ${yellow("q")} to exit
-    |• Type ${yellow("stats")} to see your score
+    |• Type ${Color.yellow("hint")} during a question to see chord structure
+    |• Type ${Color.yellow("skip")} to skip a question
+    |• Type ${Color.yellow("quit")} or ${Color.yellow("q")} to exit
+    |• Type ${Color.yellow("stats")} to see your score
     |""".stripMargin)
 
   println("─" * 46)
@@ -233,7 +226,7 @@ def main: Unit =
           exitMenu = true
         case "stats" => 
           println(s"""
-            \n  ${bold("Your score:")} ${stats.summary}""")
+            \n  ${Color.bold("Your score:")} ${stats.summary}""")
         case "" => 
           exitMenu = true
         case _ => 
@@ -244,8 +237,8 @@ def main: Unit =
   end while
 
   println(s"""
-    |${cyan("─" * 48)}
-    |${bold("Final score:")} ${stats.summary}
+    |${Color.cyan("─" * 48)}
+    |${Color.bold("Final score:")} ${stats.summary}
     |Thanks for practicing!
-    |${cyan("─" * 48)}
+    |${Color.cyan("─" * 48)}
     |""".stripMargin)
