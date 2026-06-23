@@ -6,6 +6,8 @@ object Notes:
   /** The seven letter names in ascending diatonic order. */
   val letters: Vector[Char] = Vector('C','D','E','F','G','A','B')
 
+  val allRoots: List[String] = List("C","C#","Db","D","D#","Eb","E","F","F#","Gb","G","G#","Ab","A","A#","Bb","B")
+
   /** Semitones above C for each natural letter name. */
   val letterSemitones: Map[Char, Int] =
     Map('C'->0, 'D'->2, 'E'->4, 'F'->5, 'G'->7, 'A'->9, 'B'->11)

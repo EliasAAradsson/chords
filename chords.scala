@@ -9,16 +9,14 @@ import ChordType.fromString
  */
 case class ChordTone(role: String, semitones: Int, diatonicDegree: Int)
 
-val allRoots: List[String] = List(
-  "C","C#","Db","D","D#","Eb","E","F","F#","Gb","G","G#","Ab","A","A#","Bb","B"
-)
+
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 
 val rng = new Random()
 
 def randomChord(): (String, ChordType) =
-  val root      = allRoots(rng.nextInt(allRoots.size))
+  val root      = Notes.allRoots(rng.nextInt(Notes.allRoots.size))
   val chordType = ChordType.chordTypes(rng.nextInt(ChordType.chordTypes.size))
   (root, chordType)
 
