@@ -1,5 +1,6 @@
 import scala.io.StdIn
 import scala.util.Random
+import ChordType.fromString
 
 // ── Music theory primitives ───────────────────────────────────────────────
 
@@ -68,127 +69,136 @@ case class ChordType(
   tones: List[ChordTone]
 )
 
-val chordTypes: List[ChordType] = List(
-  ChordType("maj", "Major", List(
-    ChordTone("Root",        0,  1),
-    ChordTone("Major 3rd",   4,  3),
-    ChordTone("Perfect 5th", 7,  5)
-  )),
-  ChordType("m", "Minor", List(
-    ChordTone("Root",        0,  1),
-    ChordTone("Minor 3rd",   3,  3),
-    ChordTone("Perfect 5th", 7,  5)
-  )),
-  ChordType("7", "Dominant 7th", List(
-    ChordTone("Root",        0,  1),
-    ChordTone("Major 3rd",   4,  3),
-    ChordTone("Perfect 5th", 7,  5),
-    ChordTone("Minor 7th",   10, 7)
-  )),
-  ChordType("maj7", "Major 7th", List(
-    ChordTone("Root",        0,  1),
-    ChordTone("Major 3rd",   4,  3),
-    ChordTone("Perfect 5th", 7,  5),
-    ChordTone("Major 7th",   11, 7)
-  )),
-  ChordType("m7", "Minor 7th", List(
-    ChordTone("Root",        0,  1),
-    ChordTone("Minor 3rd",   3,  3),
-    ChordTone("Perfect 5th", 7,  5),
-    ChordTone("Minor 7th",   10, 7)
-  )),
-  ChordType("dim", "Diminished", List(
-    ChordTone("Root",           0, 1),
-    ChordTone("Minor 3rd",      3, 3),
-    ChordTone("Diminished 5th", 6, 5)
-  )),
-  ChordType("dim7", "Diminished 7th", List(
-    ChordTone("Root",           0, 1),
-    ChordTone("Minor 3rd",      3, 3),
-    ChordTone("Diminished 5th", 6, 5),
-    ChordTone("Diminished 7th", 9, 7)
-  )),
-  ChordType("m7b5", "Half-Diminished (m7♭5)", List(
-    ChordTone("Root",           0,  1),
-    ChordTone("Minor 3rd",      3,  3),
-    ChordTone("Diminished 5th", 6,  5),
-    ChordTone("Minor 7th",      10, 7)
-  )),
-  ChordType("aug", "Augmented", List(
-    ChordTone("Root",          0, 1),
-    ChordTone("Major 3rd",     4, 3),
-    ChordTone("Augmented 5th", 8, 5)
-  )),
-  ChordType("sus2", "Suspended 2nd", List(
-    ChordTone("Root",        0, 1),
-    ChordTone("Major 2nd",   2, 2),
-    ChordTone("Perfect 5th", 7, 5)
-  )),
-  ChordType("sus4", "Suspended 4th", List(
-    ChordTone("Root",        0, 1),
-    ChordTone("Perfect 4th", 5, 4),
-    ChordTone("Perfect 5th", 7, 5)
-  )),
-  ChordType("9", "Dominant 9th", List(
-    ChordTone("Root",        0,  1),
-    ChordTone("Major 3rd",   4,  3),
-    ChordTone("Perfect 5th", 7,  5),
-    ChordTone("Minor 7th",   10, 7),
-    ChordTone("Major 9th",   14, 9)
-  )),
-  ChordType("maj9", "Major 9th", List(
-    ChordTone("Root",        0,  1),
-    ChordTone("Major 3rd",   4,  3),
-    ChordTone("Perfect 5th", 7,  5),
-    ChordTone("Major 7th",   11, 7),
-    ChordTone("Major 9th",   14, 9)
-  )),
-  ChordType("m9", "Minor 9th", List(
-    ChordTone("Root",        0,  1),
-    ChordTone("Minor 3rd",   3,  3),
-    ChordTone("Perfect 5th", 7,  5),
-    ChordTone("Minor 7th",   10, 7),
-    ChordTone("Major 9th",   14, 9)
-  )),
-  ChordType("6", "Major 6th", List(
-    ChordTone("Root",        0, 1),
-    ChordTone("Major 3rd",   4, 3),
-    ChordTone("Perfect 5th", 7, 5),
-    ChordTone("Major 6th",   9, 6)
-  )),
-  ChordType("m6", "Minor 6th", List(
-    ChordTone("Root",        0, 1),
-    ChordTone("Minor 3rd",   3, 3),
-    ChordTone("Perfect 5th", 7, 5),
-    ChordTone("Major 6th",   9, 6)
-  )),
-  ChordType("add9", "Add9", List(
-    ChordTone("Root",        0,  1),
-    ChordTone("Major 3rd",   4,  3),
-    ChordTone("Perfect 5th", 7,  5),
-    ChordTone("Major 9th",   14, 9)
-  )),
-  ChordType("madd9", "Minor Add9", List(
-    ChordTone("Root",        0,  1),
-    ChordTone("Minor 3rd",   3,  3),
-    ChordTone("Perfect 5th", 7,  5),
-    ChordTone("Major 9th",   14, 9)
-  )),
-  ChordType("13", "Dominant 13th", List(
-    ChordTone("Root",        0,  1),
-    ChordTone("Major 3rd",   4,  3),
-    ChordTone("Perfect 5th", 7,  5),
-    ChordTone("Minor 7th",   10, 7),
-    ChordTone("Major 9th",   14, 9),
-    ChordTone("Major 13th",  21, 13)
-  )),
-  ChordType("7sus4", "Dominant 7th Sus4", List(
-    ChordTone("Root",        0,  1),
-    ChordTone("Perfect 4th", 5,  4),
-    ChordTone("Perfect 5th", 7,  5),
-    ChordTone("Minor 7th",   10, 7)
-  ))
-)
+object ChordType:
+  import scala.util.boundary, boundary.break
+
+  def fromString(input: String): Option[ChordType] = 
+    boundary:
+      for ct <- chordTypes do 
+        if ct.suffix == input then break(Some(ct))
+      None
+
+  val chordTypes: List[ChordType] = List(
+    ChordType("maj", "Major", List(
+      ChordTone("Root",        0,  1),
+      ChordTone("Major 3rd",   4,  3),
+      ChordTone("Perfect 5th", 7,  5)
+    )),
+    ChordType("m", "Minor", List(
+      ChordTone("Root",        0,  1),
+      ChordTone("Minor 3rd",   3,  3),
+      ChordTone("Perfect 5th", 7,  5)
+    )),
+    ChordType("7", "Dominant 7th", List(
+      ChordTone("Root",        0,  1),
+      ChordTone("Major 3rd",   4,  3),
+      ChordTone("Perfect 5th", 7,  5),
+      ChordTone("Minor 7th",   10, 7)
+    )),
+    ChordType("maj7", "Major 7th", List(
+      ChordTone("Root",        0,  1),
+      ChordTone("Major 3rd",   4,  3),
+      ChordTone("Perfect 5th", 7,  5),
+      ChordTone("Major 7th",   11, 7)
+    )),
+    ChordType("m7", "Minor 7th", List(
+      ChordTone("Root",        0,  1),
+      ChordTone("Minor 3rd",   3,  3),
+      ChordTone("Perfect 5th", 7,  5),
+      ChordTone("Minor 7th",   10, 7)
+    )),
+    ChordType("dim", "Diminished", List(
+      ChordTone("Root",           0, 1),
+      ChordTone("Minor 3rd",      3, 3),
+      ChordTone("Diminished 5th", 6, 5)
+    )),
+    ChordType("dim7", "Diminished 7th", List(
+      ChordTone("Root",           0, 1),
+      ChordTone("Minor 3rd",      3, 3),
+      ChordTone("Diminished 5th", 6, 5),
+      ChordTone("Diminished 7th", 9, 7)
+    )),
+    ChordType("m7b5", "Half-Diminished (m7♭5)", List(
+      ChordTone("Root",           0,  1),
+      ChordTone("Minor 3rd",      3,  3),
+      ChordTone("Diminished 5th", 6,  5),
+      ChordTone("Minor 7th",      10, 7)
+    )),
+    ChordType("aug", "Augmented", List(
+      ChordTone("Root",          0, 1),
+      ChordTone("Major 3rd",     4, 3),
+      ChordTone("Augmented 5th", 8, 5)
+    )),
+    ChordType("sus2", "Suspended 2nd", List(
+      ChordTone("Root",        0, 1),
+      ChordTone("Major 2nd",   2, 2),
+      ChordTone("Perfect 5th", 7, 5)
+    )),
+    ChordType("sus4", "Suspended 4th", List(
+      ChordTone("Root",        0, 1),
+      ChordTone("Perfect 4th", 5, 4),
+      ChordTone("Perfect 5th", 7, 5)
+    )),
+    ChordType("9", "Dominant 9th", List(
+      ChordTone("Root",        0,  1),
+      ChordTone("Major 3rd",   4,  3),
+      ChordTone("Perfect 5th", 7,  5),
+      ChordTone("Minor 7th",   10, 7),
+      ChordTone("Major 9th",   14, 9)
+    )),
+    ChordType("maj9", "Major 9th", List(
+      ChordTone("Root",        0,  1),
+      ChordTone("Major 3rd",   4,  3),
+      ChordTone("Perfect 5th", 7,  5),
+      ChordTone("Major 7th",   11, 7),
+      ChordTone("Major 9th",   14, 9)
+    )),
+    ChordType("m9", "Minor 9th", List(
+      ChordTone("Root",        0,  1),
+      ChordTone("Minor 3rd",   3,  3),
+      ChordTone("Perfect 5th", 7,  5),
+      ChordTone("Minor 7th",   10, 7),
+      ChordTone("Major 9th",   14, 9)
+    )),
+    ChordType("6", "Major 6th", List(
+      ChordTone("Root",        0, 1),
+      ChordTone("Major 3rd",   4, 3),
+      ChordTone("Perfect 5th", 7, 5),
+      ChordTone("Major 6th",   9, 6)
+    )),
+    ChordType("m6", "Minor 6th", List(
+      ChordTone("Root",        0, 1),
+      ChordTone("Minor 3rd",   3, 3),
+      ChordTone("Perfect 5th", 7, 5),
+      ChordTone("Major 6th",   9, 6)
+    )),
+    ChordType("add9", "Add9", List(
+      ChordTone("Root",        0,  1),
+      ChordTone("Major 3rd",   4,  3),
+      ChordTone("Perfect 5th", 7,  5),
+      ChordTone("Major 9th",   14, 9)
+    )),
+    ChordType("madd9", "Minor Add9", List(
+      ChordTone("Root",        0,  1),
+      ChordTone("Minor 3rd",   3,  3),
+      ChordTone("Perfect 5th", 7,  5),
+      ChordTone("Major 9th",   14, 9)
+    )),
+    ChordType("13", "Dominant 13th", List(
+      ChordTone("Root",        0,  1),
+      ChordTone("Major 3rd",   4,  3),
+      ChordTone("Perfect 5th", 7,  5),
+      ChordTone("Minor 7th",   10, 7),
+      ChordTone("Major 9th",   14, 9),
+      ChordTone("Major 13th",  21, 13)
+    )),
+    ChordType("7sus4", "Dominant 7th Sus4", List(
+      ChordTone("Root",        0,  1),
+      ChordTone("Perfect 4th", 5,  4),
+      ChordTone("Perfect 5th", 7,  5),
+      ChordTone("Minor 7th",   10, 7)
+    ))
+  )
 
 val allRoots: List[String] = List(
   "C","C#","Db","D","D#","Eb","E","F","F#","Gb","G","G#","Ab","A","A#","Bb","B"
@@ -206,7 +216,7 @@ val rng = new Random()
 
 def randomChord(): (String, ChordType) =
   val root      = allRoots(rng.nextInt(allRoots.size))
-  val chordType = chordTypes(rng.nextInt(chordTypes.size))
+  val chordType = ChordType.chordTypes(rng.nextInt(ChordType.chordTypes.size))
   (root, chordType)
 
 def notesFor(root: String, ct: ChordType): List[(ChordTone, String)] =
@@ -296,8 +306,16 @@ def quizIdentify(root: String, ct: ChordType): Boolean =
     }
   correct
 
-def antiQuiz(root: String, ct: ChordType): Boolean = 
-  println("Not yet implemented!")
+def antiQuiz: Boolean = 
+  val root = StdIn.readLine("What root?: ")
+  val ct = ChordType.fromString(StdIn.readLine("What chord type?: ")).get // Will throw
+  
+  val notes = notesFor(root, ct)
+  
+  println(s"The notes are:")
+  notes.foreach { case (tone, note) =>
+    println(s"${tone.role.padTo(18, ' ')} → $note")
+  }
   true
 
 // ── ANSI color helpers ────────────────────────────────────────────────────
@@ -314,9 +332,9 @@ val beginnerTypes  = List("maj","m","7","maj7","m7")
 val intermediateTypes = beginnerTypes ++ List("dim","aug","sus2","sus4","9","6","m6")
 
 def filteredChordTypes(level: Int): List[ChordType] = level match
-  case 1 => chordTypes.filter(ct => beginnerTypes.contains(ct.suffix))
-  case 2 => chordTypes.filter(ct => intermediateTypes.contains(ct.suffix))
-  case _ => chordTypes
+  case 1 => ChordType.chordTypes.filter(ct => beginnerTypes.contains(ct.suffix))
+  case 2 => ChordType.chordTypes.filter(ct => intermediateTypes.contains(ct.suffix))
+  case _ => ChordType.chordTypes
 
 @main
 def main: Unit =
@@ -336,7 +354,7 @@ def main: Unit =
     |5  Anti-Quiz (type a chord name, get the notes)
     |""".stripMargin)
 
-  print("Choose mode [1-4, default 4]: ")
+  print("Choose mode [1-5, default 4]: ")
 
   val modeInput = StdIn.readLine()
   val mode = modeInput match
@@ -393,7 +411,7 @@ def main: Unit =
       case 1 => Some(quizAllNotes(root, ct))
       case 2 => Some(quizOneRole(root, ct))
       case 3 => Some(quizIdentify(root, ct))
-      case 5 => Some(antiQuiz(root, ct))
+      case 5 => Some(antiQuiz)
       case _ => None
 
     result match
