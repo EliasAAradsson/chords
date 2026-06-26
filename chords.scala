@@ -107,19 +107,6 @@ def quizIdentify(root: String, ct: ChordType): Boolean =
     }
   correct
 
-def antiQuiz: Boolean = 
-  val root = StdIn.readLine("What root?: ").toUpperCase()
-  val ct = ChordType.fromString(StdIn.readLine("What chord type?: ")) // Will throw
-
-  if Notes.allRoots.contains(root) && ct.isDefined then
-    println(s"\nThe notes are:")
-    notesFor(root, ct.get).foreach { case (tone, note) =>
-      println(s"${tone.role.padTo(18, ' ')} → $note")
-    }
-  else 
-    println("\nInvalid root or chord type")
-  true
-
 
 // ── Difficulty filter ─────────────────────────────────────────────────────
 
@@ -131,34 +118,34 @@ def filteredChordTypes(level: Int): List[ChordType] = level match
   case 2 => ChordType.chordTypes.filter(ct => intermediateTypes.contains(ct.suffix))
   case _ => ChordType.chordTypes
 
-@main
-def main: Unit =
-  println(Color.cyan(
-    """╔══════════════════════════════════════════════╗
-      |║         🎵  CHORD NOTE QUIZ  🎵              ║
-      |╚══════════════════════════════════════════════╝""".stripMargin))
 
-  println(
-    """
-    |QUIZ MODES
-    |──────────
-    |1  Name ALL notes in the chord
-    |2  Name a specific note by its role
-    |3  Identify the chord from its notes
-    |4  Mix  (random mode each question)
-    |5  Anti-Quiz (type a chord name, get the notes)
-    |""".stripMargin)
+def antiQuiz: Unit = 
+  var running = true
+  while running do
 
-  print("Choose mode [1-5, default 4]: ")
+    StdIn.readLine("\n[Enter] next  |  [q] quit > ").toLowerCase match
+      case "q" | "quit" => 
+        running = false
+      case _ =>
+        val root = StdIn.readLine("What root?: ").toUpperCase()
+        val ct = ChordType.fromString(StdIn.readLine("What chord type?: ")) // Will throw
 
-  val modeInput = StdIn.readLine()
-  val mode = modeInput match
-    case "1" => 1
-    case "2" => 2
-    case "3" => 3
-    case "5" => 5
-    case _   => 4
+        if Notes.allRoots.contains(root) && ct.isDefined then
+          println(s"\nThe notes are:")
+          notesFor(root, ct.get).foreach { case (tone, note) =>
+            println(s"${tone.role.padTo(18, ' ')} → $note")
+          }
+        else 
+          println("\nInvalid root or chord type")
 
+  println(s"""
+    |${Color.cyan("─" * 48)}
+    |Thanks for practicing!
+    |${Color.cyan("─" * 48)}
+    |""".stripMargin)        
+
+
+def gameLoop(mode: Int): Unit =
   println(
     """
     |DIFFICULTY
@@ -206,7 +193,6 @@ def main: Unit =
       case 1 => Some(quizAllNotes(root, ct))
       case 2 => Some(quizOneRole(root, ct))
       case 3 => Some(quizIdentify(root, ct))
-      case 5 => Some(antiQuiz)
       case _ => None
 
     result match
@@ -243,3 +229,31 @@ def main: Unit =
     |Thanks for practicing!
     |${Color.cyan("─" * 48)}
     |""".stripMargin)
+
+@main
+def main: Unit =
+  println(Color.cyan(
+    """╔══════════════════════════════════════════════╗
+      |║         🎵  CHORD NOTE QUIZ  🎵              ║
+      |╚══════════════════════════════════════════════╝""".stripMargin))
+
+  println(
+    """
+    |QUIZ MODES
+    |──────────
+    |0  Anti-Quiz (type a chord name, get the notes)
+    |1  Name ALL notes in the chord
+    |2  Name a specific note by its role
+    |3  Identify the chord from its notes
+    |4  Mix  (random mode each question)
+    |""".stripMargin)
+
+  print("Choose mode [0-4, default 4]: ")
+
+  StdIn.readLine() match
+    case "0" => antiQuiz
+    case "1" => gameLoop(1)
+    case "2" => gameLoop(2)
+    case "3" => gameLoop(3)
+    case _   => gameLoop(4)
+    
