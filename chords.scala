@@ -108,15 +108,16 @@ def quizIdentify(root: String, ct: ChordType): Boolean =
   correct
 
 def antiQuiz: Boolean = 
-  val root = StdIn.readLine("What root?: ")
-  val ct = ChordType.fromString(StdIn.readLine("What chord type?: ")).get // Will throw
-  
-  val notes = notesFor(root, ct)
-  
-  println(s"The notes are:")
-  notes.foreach { case (tone, note) =>
-    println(s"${tone.role.padTo(18, ' ')} → $note")
-  }
+  val root = StdIn.readLine("What root?: ").toUpperCase()
+  val ct = ChordType.fromString(StdIn.readLine("What chord type?: ")) // Will throw
+
+  if Notes.allRoots.contains(root) && ct.isDefined then
+    println(s"\nThe notes are:")
+    notesFor(root, ct.get).foreach { case (tone, note) =>
+      println(s"${tone.role.padTo(18, ' ')} → $note")
+    }
+  else 
+    println("\nInvalid root or chord type")
   true
 
 
