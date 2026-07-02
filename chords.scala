@@ -1,6 +1,7 @@
 import scala.io.StdIn
 import scala.util.Random
 import ChordType.fromString
+import scala.util.Try
 
 // ── Chord role descriptors ────────────────────────────────────────────────
 
@@ -53,9 +54,9 @@ def quizAllNotes(root: String, ct: ChordType): Boolean =
   }.toList
 
   val expectedNotes = notes.map(_._2)
-  val matched       = answers.map(a => expectedNotes.exists(e => notesMatch(a, e)))
-  val allCorrect    = matched.forall(identity) && answers.size == notes.size &&
-                      answers.map(normalize).distinct.size == answers.size
+  val allCorrect    = Try(answers.map(a => expectedNotes.exists(e => notesMatch(a, e))).forall(identity)).getOrElse(false) 
+                      && answers.size == notes.size 
+                      && answers.map(normalize).distinct.size == answers.size
 
   if (allCorrect) then
     println(s"\n${Color.green("✓ Correct!")} All notes matched.")
