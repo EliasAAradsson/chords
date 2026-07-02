@@ -78,7 +78,7 @@ def quizOneRole(root: String, ct: ChordType): Boolean =
   print("> ")
   val answer = StdIn.readLine()
 
-  if notesMatch(answer, expected) then
+  if Try(notesMatch(answer, expected)).getOrElse(false) then
     println(s"${Color.green("✓ Correct!")} The ${tone.role} is $expected.")
     true
   else
@@ -166,7 +166,7 @@ def gameLoop(mode: Int): Unit =
 
   val pool = filteredChordTypes(diff)
 
-  println(s"""
+  println(s""" //TODO: This doesn't work yet
     |${Color.yellow("Tips")}
     |────
     |• Use sharps (C#) or flats (Db) — both accepted
@@ -185,7 +185,7 @@ def gameLoop(mode: Int): Unit =
   var running = true
 
   while running do
-    val (root, ct0) = randomChord()
+    val (root, ct0) = randomChord() //TODO: Wtf is going on here?
     val ct = pool(rng.nextInt(pool.size))   // chord type from filtered pool
 
     val questionMode = if mode == 4 then rng.nextInt(3) + 1 else mode
