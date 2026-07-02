@@ -127,7 +127,7 @@ def antiQuiz: Unit =
       case "q" | "quit" => 
         running = false
       case _ =>
-        val root = StdIn.readLine("What root?: ").toUpperCase()
+        val root = StdIn.readLine("What root?: ")
         val ct = ChordType.fromString(StdIn.readLine("What chord type?: ")) // Will throw
 
         if Notes.allRoots.contains(root) && ct.isDefined then
