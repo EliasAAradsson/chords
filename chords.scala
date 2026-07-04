@@ -16,11 +16,9 @@ case class ChordTone(role: String, semitones: Int, diatonicDegree: Int)
 
 val rng = new Random()
 
-def randomChord(): (String, ChordType) =
-  val root      = Notes.allRoots(rng.nextInt(Notes.allRoots.size))
-  val chordType = ChordType.chordTypes(rng.nextInt(ChordType.chordTypes.size))
-  (root, chordType)
-
+def randomRoot(): String =
+  Notes.allRoots(rng.nextInt(Notes.allRoots.size))
+  
 def notesFor(root: String, ct: ChordType): List[(ChordTone, String)] =
   ct.tones.map(t => t -> Notes.spellInterval(root, t.semitones, t.diatonicDegree))
 
@@ -164,8 +162,6 @@ def gameLoop(mode: Int): Unit =
     case "3" => 3
     case _ => 2
 
-  val pool = filteredChordTypes(diff)
-
   println(s""" //TODO: This doesn't work yet
     |${Color.yellow("Tips")}
     |────
@@ -183,10 +179,11 @@ def gameLoop(mode: Int): Unit =
 
   var stats = QuizStats()
   var running = true
+  val chordPool = filteredChordTypes(diff)
 
   while running do
-    val (root, ct0) = randomChord() //TODO: Wtf is going on here?
-    val ct = pool(rng.nextInt(pool.size))   // chord type from filtered pool
+    val root = randomRoot()
+    val ct = chordPool(rng.nextInt(chordPool.size))   // chord type from filtered pool
 
     val questionMode = if mode == 4 then rng.nextInt(3) + 1 else mode
 
