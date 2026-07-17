@@ -29,6 +29,13 @@ def normalize(s: String): String =
     .replaceAll("\\s+", " ")
     .toLowerCase
 
+@throws[Skip]
+def skipRead(): String = 
+  val input = StdIn.readLine().trim()
+  input match
+    case "skip" => throw Skip()
+    case _      => input
+
 /** Accept the theoretically correct spelling OR any enharmonic equivalent.
  *  The quiz always *shows* the correct spelling; this just avoids penalising
  *  a student who writes Db instead of C#, etc. */
@@ -39,6 +46,7 @@ def notesMatch(input: String, expected: String): Boolean =
 // ── Quiz modes ────────────────────────────────────────────────────────────
 
 /** Ask user to name ALL notes in the chord */
+@throws[Skip]
 def quizAllNotes(root: String, ct: ChordType): Boolean =
   val notes = notesFor(root, ct)
   println(s"\nChord: ${Color.bold(root + ct.suffix)}  (${ct.description})")
@@ -46,7 +54,7 @@ def quizAllNotes(root: String, ct: ChordType): Boolean =
   print("> ")
 
   val answers = (1 to notes.size).map { i =>
-    val a = StdIn.readLine()
+    val a = skipRead()
     if (i < notes.size) print("> ")
     a
   }.toList
@@ -66,6 +74,7 @@ def quizAllNotes(root: String, ct: ChordType): Boolean =
   allCorrect
 
 /** Ask user to name a specific note by role */
+@throws[Skip]
 def quizOneRole(root: String, ct: ChordType): Boolean =
   val notes  = notesFor(root, ct)
   val target = notes(rng.nextInt(notes.size))
@@ -74,7 +83,7 @@ def quizOneRole(root: String, ct: ChordType): Boolean =
   println(s"\nChord: ${Color.bold(root + ct.suffix)}  (${ct.description})")
   println(s"What note is the ${Color.bold(tone.role)}?")
   print("> ")
-  val answer = StdIn.readLine()
+  val answer = skipRead()
 
   if Try(notesMatch(answer, expected)).getOrElse(false) then
     println(s"${Color.green("✓ Correct!")} The ${tone.role} is $expected.")
@@ -84,12 +93,13 @@ def quizOneRole(root: String, ct: ChordType): Boolean =
     false
 
 /** Show chord, ask user to identify the chord type from its notes */
+@throws[Skip]
 def quizIdentify(root: String, ct: ChordType): Boolean =
   val notes = notesFor(root, ct)
   println(s"\nNotes: ${Color.bold(notes.map(_._2).mkString(", "))}")
   println(s"What chord is this? (e.g. ${root}maj7, ${root}m, ${root}7 …)")
   print("> ")
-  val answer = normalize(StdIn.readLine())
+  val answer = normalize(skipRead())
 
   val correctNames = List(
     normalize(root + ct.suffix),
@@ -143,8 +153,7 @@ def antiQuiz: Unit =
     |${Color.cyan("─" * 48)}
     |""".stripMargin)        
 
-
-def gameLoop(mode: Int): Unit =
+def gameInit(mode: Int): Unit =
   println(
     """
     |DIFFICULTY
@@ -162,12 +171,11 @@ def gameLoop(mode: Int): Unit =
     case "3" => 3
     case _ => 2
 
-  println(s""" //TODO: This doesn't work yet
+  println(s"""
     |${Color.yellow("Tips")}
     |────
     |• Use sharps (C#) or flats (Db) — both accepted
-    |• Type ${Color.yellow("hint")} during a question to see chord structure
-    |• Type ${Color.yellow("skip")} to skip a question
+    |• Type ${Color.yellow("skip")} during a question to skip it
     |• Type ${Color.yellow("quit")} or ${Color.yellow("q")} to exit
     |• Type ${Color.yellow("stats")} to see your score
     |""".stripMargin)
@@ -177,6 +185,10 @@ def gameLoop(mode: Int): Unit =
 
   StdIn.readLine()
 
+  gameLoop(mode, diff)
+
+def gameLoop(mode: Int, diff: Int): Unit =
+  
   var stats = QuizStats()
   var running = true
   val chordPool = filteredChordTypes(diff)
@@ -187,20 +199,24 @@ def gameLoop(mode: Int): Unit =
 
     val questionMode = if mode == 4 then rng.nextInt(3) + 1 else mode
 
-    val result: Option[Boolean] = questionMode match
-      case 1 => Some(quizAllNotes(root, ct))
-      case 2 => Some(quizOneRole(root, ct))
-      case 3 => Some(quizIdentify(root, ct))
-      case _ => None
+    try
+      val result: Option[Boolean] = questionMode match
+        case 1 => Some(quizAllNotes(root, ct))
+        case 2 => Some(quizOneRole(root, ct))
+        case 3 => Some(quizIdentify(root, ct))
+        case _ => None
 
-    result match
-      case Some(correct) =>
-        stats = stats.copy(
-          correct = stats.correct + (if (correct) 1 else 0),
-          total   = stats.total + 1
-        )
-        println(s"  Score so far: ${stats.summary}")
-      case None => ()
+      result match
+        case Some(correct) =>
+          stats = stats.copy(
+            correct = stats.correct + (if (correct) 1 else 0),
+            total   = stats.total + 1
+          )
+          println(s"  Score so far: ${stats.summary}")
+        case None => ()
+    catch
+      case e: Skip => 
+        println(s"\n${Color.red(e.getMessage)}")
 
     var exitMenu = false
     while !exitMenu do
@@ -250,8 +266,8 @@ def main: Unit =
 
   StdIn.readLine() match
     case "0" => antiQuiz
-    case "1" => gameLoop(1)
-    case "2" => gameLoop(2)
-    case "3" => gameLoop(3)
-    case _   => gameLoop(4)
+    case "1" => gameInit(1)
+    case "2" => gameInit(2)
+    case "3" => gameInit(3)
+    case _   => gameInit(4)
     
