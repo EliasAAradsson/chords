@@ -216,7 +216,7 @@ def gameLoop(mode: Int, diff: Int): Unit =
         case None => ()
     catch
       case e: Skip => 
-        println(s"\n${Color.red(e.getMessage)}")
+        println(s"\n${Color.orange(e.getMessage)}")
 
     var exitMenu = false
     while !exitMenu do
