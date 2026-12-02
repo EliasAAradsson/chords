@@ -43,8 +43,10 @@ def skipRead(root: String, ct: ChordType): String =
  *  The quiz always *shows* the correct spelling; this just avoids penalising
  *  a student who writes Db instead of C#, etc. */
 def notesMatch(input: String, expected: String): Boolean =
-  normalize(input) == normalize(expected) ||
-  Notes.notesAreEnharmonic(input.trim, expected.trim)
+  val normalizedInput = normalize(input)
+  val normalizedExpected = normalize(expected)
+  normalizedInput == normalizedExpected ||
+  Notes.notesAreEnharmonic(normalizedInput, normalizedExpected)
 
 // ── Quiz modes ────────────────────────────────────────────────────────────
 
