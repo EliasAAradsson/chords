@@ -1,5 +1,4 @@
 import javax.sound.midi.*
-import scala.jdk.CollectionConverters.*
 
 object Synth:
   def playChord(root: String, ct: ChordType): Unit =
@@ -13,8 +12,7 @@ object Synth:
   ): Unit =
     synth.open()
     try
-      val channels = java.util.Arrays.asList(synth.getChannels*).asScala
-      val channel = channels.headOption.getOrElse(
+      val channel = synth.getChannels.headOption.getOrElse(
         throw new MidiUnavailableException("No MIDI channels are available.")
       )
       val pitches = ct.tones.map(t => 60 + Notes.enharmonicIndex(root) + t.semitones)
