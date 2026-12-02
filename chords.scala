@@ -2,8 +2,6 @@ import scala.io.StdIn
 import scala.util.Random
 import ChordType.fromString
 import scala.util.Try
-import javax.sound.midi.*
-import scala.collection.JavaConverters.*
 
 // ── Chord role descriptors ────────────────────────────────────────────────
 
@@ -31,33 +29,14 @@ def normalize(s: String): String =
     .replaceAll("\\s+", " ")
     .toLowerCase
 
-def playChord(root: String, ct: ChordType): Unit =
-  val synth = MidiSystem.getSynthesizer()
-  synth.open()
-  try
-    val channels = java.util.Arrays.asList(synth.getChannels*).asScala
-    val channel = channels.headOption.getOrElse(
-      throw new MidiUnavailableException("No MIDI channels are available.")
-    )
-    val pitches = ct.tones.map(t => 60 + Notes.enharmonicIndex(root) + t.semitones)
-    try
-      pitches.foreach(channel.noteOn(_, 80))
-      Thread.sleep(1200)
-    finally pitches.foreach(channel.noteOff)
-  finally
-    synth.close()
-
 @throws[Skip]
 def skipRead(root: String, ct: ChordType): String =
-  var input = StdIn.readLine().trim()
-  while input.equalsIgnoreCase("play") do
-    try playChord(root, ct)
-    catch
-      case e: MidiUnavailableException =>
-        println(s"Unable to play chord: ${e.getMessage}")
+  var input = StdIn.readLine().trim().toLowerCase()
+  while input.equals("play") do
+    Synth.playChord(root, ct)    
     print("> ")
-    input = StdIn.readLine().trim()
-  if input.equalsIgnoreCase("skip") then throw Skip()
+    input = StdIn.readLine().trim().toLowerCase()
+  if input.equals("skip") then throw Skip()
   input
 
 /** Accept the theoretically correct spelling OR any enharmonic equivalent.
