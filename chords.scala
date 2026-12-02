@@ -16,8 +16,15 @@ case class ChordTone(role: String, semitones: Int, diatonicDegree: Int)
 
 val rng = new Random()
 
-def randomRoot(): String =
-  Notes.allRoots(rng.nextInt(Notes.allRoots.size))
+def randomRoot(random: Random = rng): String =
+  Notes.allRoots(random.nextInt(Notes.allRoots.size))
+
+def randomChordType(level: Int, random: Random = rng): ChordType =
+  val chordPool = filteredChordTypes(level)
+  chordPool(random.nextInt(chordPool.size))
+
+def randomQuestionMode(mode: Int, random: Random = rng): Int =
+  if mode == 4 then random.nextInt(3) + 1 else mode
   
 def notesFor(root: String, ct: ChordType): List[(ChordTone, String)] =
   ct.tones.map(t => t -> Notes.spellInterval(root, t.semitones, t.diatonicDegree))
@@ -30,10 +37,14 @@ def normalize(s: String): String =
     .toLowerCase
 
 @throws[Skip]
-def skipRead(root: String, ct: ChordType): String =
+def skipRead(
+  root: String,
+  ct: ChordType,
+  playChord: (String, ChordType) => Unit = Synth.playChord
+): String =
   var input = StdIn.readLine().trim().toLowerCase()
   while input.equals("play") do
-    Synth.playChord(root, ct)    
+    playChord(root, ct)
     print("> ")
     input = StdIn.readLine().trim().toLowerCase()
   if input.equals("skip") then throw Skip()
@@ -80,9 +91,9 @@ def quizAllNotes(root: String, ct: ChordType): Boolean =
 
 /** Ask user to name a specific note by role */
 @throws[Skip]
-def quizOneRole(root: String, ct: ChordType): Boolean =
+def quizOneRole(root: String, ct: ChordType, random: Random = rng): Boolean =
   val notes  = notesFor(root, ct)
-  val target = notes(rng.nextInt(notes.size))
+  val target = notes(random.nextInt(notes.size))
   val (tone, expected) = target
 
   println(s"\nChord: ${Color.bold(root + ct.suffix)}  (${ct.description})")
@@ -193,22 +204,21 @@ def gameInit(mode: Int): Unit =
 
   gameLoop(mode, diff)
 
-def gameLoop(mode: Int, diff: Int): Unit =
+def gameLoop(mode: Int, diff: Int, random: Random = rng): Unit =
   
   var stats = QuizStats()
   var running = true
-  val chordPool = filteredChordTypes(diff)
 
   while running do
-    val root = randomRoot()
-    val ct = chordPool(rng.nextInt(chordPool.size))   // chord type from filtered pool
+    val root = randomRoot(random)
+    val ct = randomChordType(diff, random)
 
-    val questionMode = if mode == 4 then rng.nextInt(3) + 1 else mode
+    val questionMode = randomQuestionMode(mode, random)
 
     try
       val result: Option[Boolean] = questionMode match
         case 1 => Some(quizAllNotes(root, ct))
-        case 2 => Some(quizOneRole(root, ct))
+        case 2 => Some(quizOneRole(root, ct, random))
         case 3 => Some(quizIdentify(root, ct))
         case _ => None
 

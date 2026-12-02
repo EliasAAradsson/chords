@@ -1,9 +1,16 @@
 import javax.sound.midi.*
-import scala.collection.JavaConverters.*
+import scala.jdk.CollectionConverters.*
 
 object Synth:
   def playChord(root: String, ct: ChordType): Unit =
-    val synth = MidiSystem.getSynthesizer()
+    playChord(root, ct, MidiSystem.getSynthesizer(), millis => Thread.sleep(millis))
+
+  def playChord(
+    root: String,
+    ct: ChordType,
+    synth: Synthesizer,
+    pause: Long => Unit
+  ): Unit =
     synth.open()
     try
       val channels = java.util.Arrays.asList(synth.getChannels*).asScala
@@ -13,7 +20,7 @@ object Synth:
       val pitches = ct.tones.map(t => 60 + Notes.enharmonicIndex(root) + t.semitones)
       try
         pitches.foreach(channel.noteOn(_, 80))
-        Thread.sleep(1200)
+        pause(1200)
       finally pitches.foreach(channel.noteOff)
     catch
       case e: MidiUnavailableException =>

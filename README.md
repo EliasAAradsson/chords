@@ -11,4 +11,5 @@ scala-cli test .
 ```
 
 The suite covers chord lookup, interval spelling and pitch consistency, enharmonic
-answer matching, difficulty filters, and quiz score calculations.
+answer matching, difficulty filters, score calculations, randomized selections,
+interactive quiz modes, skip/play commands, and MIDI note playback.
