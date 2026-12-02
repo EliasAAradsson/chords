@@ -2,6 +2,8 @@ import scala.io.StdIn
 import scala.util.Random
 import ChordType.fromString
 import scala.util.Try
+import javax.sound.midi.*
+import scala.collection.JavaConverters.*
 
 // ── Chord role descriptors ────────────────────────────────────────────────
 
@@ -29,12 +31,34 @@ def normalize(s: String): String =
     .replaceAll("\\s+", " ")
     .toLowerCase
 
+def playChord(root: String, ct: ChordType): Unit =
+  val synth = MidiSystem.getSynthesizer()
+  synth.open()
+  try
+    val channels = java.util.Arrays.asList(synth.getChannels*).asScala
+    val channel = channels.headOption.getOrElse(
+      throw new MidiUnavailableException("No MIDI channels are available.")
+    )
+    val pitches = ct.tones.map(t => 60 + Notes.enharmonicIndex(root) + t.semitones)
+    try
+      pitches.foreach(channel.noteOn(_, 80))
+      Thread.sleep(1200)
+    finally pitches.foreach(channel.noteOff)
+  finally
+    synth.close()
+
 @throws[Skip]
-def skipRead(): String = 
-  val input = StdIn.readLine().trim()
-  input match
-    case "skip" => throw Skip()
-    case _      => input
+def skipRead(root: String, ct: ChordType): String =
+  var input = StdIn.readLine().trim()
+  while input.equalsIgnoreCase("play") do
+    try playChord(root, ct)
+    catch
+      case e: MidiUnavailableException =>
+        println(s"Unable to play chord: ${e.getMessage}")
+    print("> ")
+    input = StdIn.readLine().trim()
+  if input.equalsIgnoreCase("skip") then throw Skip()
+  input
 
 /** Accept the theoretically correct spelling OR any enharmonic equivalent.
  *  The quiz always *shows* the correct spelling; this just avoids penalising
@@ -54,7 +78,7 @@ def quizAllNotes(root: String, ct: ChordType): Boolean =
   print("> ")
 
   val answers = (1 to notes.size).map { i =>
-    val a = skipRead()
+    val a = skipRead(root, ct)
     if (i < notes.size) print("> ")
     a
   }.toList
@@ -83,7 +107,7 @@ def quizOneRole(root: String, ct: ChordType): Boolean =
   println(s"\nChord: ${Color.bold(root + ct.suffix)}  (${ct.description})")
   println(s"What note is the ${Color.bold(tone.role)}?")
   print("> ")
-  val answer = skipRead()
+  val answer = skipRead(root, ct)
 
   if Try(notesMatch(answer, expected)).getOrElse(false) then
     println(s"${Color.green("✓ Correct!")} The ${tone.role} is $expected.")
@@ -99,7 +123,7 @@ def quizIdentify(root: String, ct: ChordType): Boolean =
   println(s"\nNotes: ${Color.bold(notes.map(_._2).mkString(", "))}")
   println(s"What chord is this? (e.g. ${root}maj7, ${root}m, ${root}7 …)")
   print("> ")
-  val answer = normalize(skipRead())
+  val answer = normalize(skipRead(root, ct))
 
   val correctNames = List(
     normalize(root + ct.suffix),
@@ -175,6 +199,7 @@ def gameInit(mode: Int): Unit =
     |${Color.yellow("Tips")}
     |────
     |• Use sharps (C#) or flats (Db) — both accepted
+    |• Type ${Color.yellow("play")} during a question to hear the chord
     |• Type ${Color.yellow("skip")} during a question to skip it
     |• Type ${Color.yellow("quit")} or ${Color.yellow("q")} to exit
     |• Type ${Color.yellow("stats")} to see your score
